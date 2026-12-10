@@ -12,15 +12,17 @@ description = "Pure-Rust (#![no_std] compatible) mathematical kernels for wind r
 
 [features]
 default = ["std", "aero", "fleet", "econ"]
-std = ["rayon", "rustfft", "serde", "serde_json"]
+std = ["rayon", "rustfft", "serde", "serde_json", "core-nonparam/std"]
 aero = ["std"]
 fleet = ["std"]
 econ = ["std"]
+cfd3d = ["std"]
 # Optional integration with SEMFlow (sharing faer = "0.20")
 sem = ["std"]
 
 [dependencies]
 libm = { workspace = true }
+core-nonparam = { git = "https://github.com/chatchawich-c/CoreHub.git", tag = "v0.1.3", default-features = false }
 
 microfft = { workspace = true }
 rayon = { workspace = true, optional = true }

@@ -457,11 +457,52 @@ pub fn py_compute_aep_full_with_model(
 
 // Register the new functions in the module initialization.
 // duplicate _core removed
+
+#[pyfunction]
+fn od_scsa_analyze(py: Python<'_>, y: Vec<f64>, d_theta: f64, h_param: f64, noise_eps: f64) -> (usize, f64, f64) {
+    py.allow_threads(|| anemocore_crate::od_scsa::od_scsa_analyze(&y, d_theta, h_param, noise_eps))
+}
+
+#[pyfunction]
+fn tune_youden_threshold(py: Python<'_>, healthy_scores: Vec<f64>, fault_scores: Vec<f64>, max_far: f64) -> f64 {
+    py.allow_threads(|| anemocore_crate::od_scsa::tune_youden_threshold(&healthy_scores, &fault_scores, max_far))
+}
+
+#[pyfunction]
+fn runs_test(py: Python<'_>, missing_mask: Vec<bool>) -> (f64, f64, usize) {
+    py.allow_threads(|| anemocore_crate::runs_test(&missing_mask))
+}
+
+#[pyfunction]
+fn power_weighted_ad(py: Python<'_>, samples: Vec<f64>, k: f64, c: f64, v_in: f64, v_rated: f64) -> f64 {
+    py.allow_threads(|| {
+        let span = (v_rated - v_in).max(1e-6);
+        anemocore_crate::power_weighted_ad(
+            &samples,
+            |v| if v <= 0.0 { 0.0 } else { 1.0 - (-(v / c).powf(k)).exp() },
+            |v| {
+                if v >= v_in && v <= v_rated {
+                    let u = (v - v_in) / span;
+                    3.0 * u * u / span
+                } else {
+                    0.0
+                }
+            },
+            v_in,
+            v_rated,
+        )
+    })
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Weibull & QMC
     m.add_function(wrap_pyfunction!(fit_weibull, m)?)?;
     m.add_function(wrap_pyfunction!(qmc_weibull_cubic, m)?)?;
+    m.add_function(wrap_pyfunction!(od_scsa_analyze, m)?)?;
+    m.add_function(wrap_pyfunction!(tune_youden_threshold, m)?)?;
+    m.add_function(wrap_pyfunction!(runs_test, m)?)?;
+    m.add_function(wrap_pyfunction!(power_weighted_ad, m)?)?;
 
     // Terrain & Loaders
     m.add_function(wrap_pyfunction!(py_fft2d, m)?)?;

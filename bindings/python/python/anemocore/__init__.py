@@ -93,6 +93,10 @@ from ._core import (
     py_wpt_db4_indicators,
     py_zddp_depletion,
     qmc_weibull_cubic,
+    od_scsa_analyze,
+    tune_youden_threshold,
+    runs_test,
+    power_weighted_ad,
 )
 
 # Non-prefixed aliases for backward compatibility and test parity

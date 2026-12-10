@@ -20,11 +20,16 @@ pub mod fib_liquidity;
 #[cfg(feature = "std")]
 pub mod fib_qmc;
 pub mod kam_vsg;
+#[cfg(feature = "cfd3d")]
+pub mod lbm3d;
 pub mod math_no_std;
+pub mod od_scsa;
 #[cfg(feature = "std")]
 pub mod phyllotaxis_wake;
 #[cfg(feature = "std")]
 pub mod pi_emeans;
+#[cfg(feature = "std")]
+pub use core_nonparam::pw_ad::{power_weighted_ad, runs_test};
 pub mod quasicrystal_wpt;
 #[cfg(feature = "std")]
 pub mod reg_econ;
