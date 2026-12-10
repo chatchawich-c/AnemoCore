@@ -6,9 +6,24 @@ const CY: [i32; 19] = [0, 0, 0, 1, -1, 0, 0, 1, -1, -1, 1, 0, 0, 0, 0, 1, -1, 1,
 const CZ: [i32; 19] = [0, 0, 0, 0, 0, 1, -1, 0, 0, 0, 0, 1, -1, -1, 1, 1, -1, -1, 1];
 const W: [f32; 19] = [
     1.0 / 3.0,
-    1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0,
-    1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0,
-    1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
 ];
 
 /// Lightweight D3Q19 Lattice-Boltzmann 3D solver (`float32` AoS for rapid wake screening).
@@ -33,7 +48,14 @@ impl Lbm3dSolver {
             }
         }
         let f_next = f.clone();
-        Self { nx, ny, nz, tau0, f, f_next }
+        Self {
+            nx,
+            ny,
+            nz,
+            tau0,
+            f,
+            f_next,
+        }
     }
 
     /// Perform `steps` collide-and-stream iterations with optional Actuator Disk axial force `fx_body`.
@@ -66,7 +88,8 @@ impl Lbm3dSolver {
                         }
                         let u2 = ux * ux + uy * uy + uz * uz;
                         for q in 0..19 {
-                            let cu = (CX[q] as f32) * ux + (CY[q] as f32) * uy + (CZ[q] as f32) * uz;
+                            let cu =
+                                (CX[q] as f32) * ux + (CY[q] as f32) * uy + (CZ[q] as f32) * uz;
                             let feq = W[q] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * u2);
                             let f_col = self.f[base + q] * (1.0 - omega) + omega * feq;
                             let nx_i = ((x as i32 + CX[q]).rem_euclid(nx as i32)) as usize;

@@ -649,17 +649,21 @@ mod extra_tests {
         let n_fft = 32768usize;
         let t: Vec<f64> = (0..n_fft).map(|i| i as f64 / fs).collect();
         let m = 0.5; // modulation depth
-        let signal: Vec<f64> = t.iter().map(|&ti| {
-            // carrier signal
-            let carrier = (2.0 * PI * f_carrier * ti).cos();
-            // amplitude modulation (envelope)
-            let envelope = 1.0 + m * (2.0 * PI * f_fault * ti).cos();
-            carrier * envelope
-        }).collect();
+        let signal: Vec<f64> = t
+            .iter()
+            .map(|&ti| {
+                // carrier signal
+                let carrier = (2.0 * PI * f_carrier * ti).cos();
+                // amplitude modulation (envelope)
+                let envelope = 1.0 + m * (2.0 * PI * f_fault * ti).cos();
+                carrier * envelope
+            })
+            .collect();
         // Hilbert envelope spectrum should show a peak at the fault (envelope) frequency
         let (freqs, amplitudes, _) = hilbert_envelope_spectrum(&signal, fs, n_fft).unwrap();
         // Find peak frequency ignoring DC and frequencies > 1000 Hz
-        let max_idx = freqs.iter()
+        let max_idx = freqs
+            .iter()
             .zip(amplitudes.iter())
             .filter(|(f, _)| **f > 1.0 && **f <= 1000.0)
             .enumerate()
@@ -719,7 +723,13 @@ pub fn bearing_fault_frequencies(
     let bsf = (pitch_dia / (2.0 * ball_dia)) * fr * (1.0 - gamma * gamma);
     let ftf = 0.5 * fr * (1.0 - gamma);
     let sanity_sum_error = ((bpfo + bpfi) - nb_f * fr).abs();
-    Ok(BearingFaultFreqs { bpfo, bpfi, bsf, ftf, sanity_sum_error })
+    Ok(BearingFaultFreqs {
+        bpfo,
+        bpfi,
+        bsf,
+        ftf,
+        sanity_sum_error,
+    })
 }
 
 /// Approximate bearing fault frequencies using only ball count and shaft frequency.
@@ -746,16 +756,30 @@ struct Complex {
 }
 
 impl Complex {
-    fn new(re: f64, im: f64) -> Self { Self { re, im } }
+    fn new(re: f64, im: f64) -> Self {
+        Self { re, im }
+    }
     fn mul(self, other: Self) -> Self {
         Self {
             re: self.re * other.re - self.im * other.im,
             im: self.re * other.im + self.im * other.re,
         }
     }
-    fn scale(self, s: f64) -> Self { Self { re: self.re * s, im: self.im * s } }
-    fn conj(self) -> Self { Self { re: self.re, im: -self.im } }
-    fn magnitude(self) -> f64 { libm::hypot(self.re, self.im) }
+    fn scale(self, s: f64) -> Self {
+        Self {
+            re: self.re * s,
+            im: self.im * s,
+        }
+    }
+    fn conj(self) -> Self {
+        Self {
+            re: self.re,
+            im: -self.im,
+        }
+    }
+    fn magnitude(self) -> f64 {
+        libm::hypot(self.re, self.im)
+    }
 }
 
 /// In‑place Radix‑2 Cooley‑Tukey FFT (forward).
@@ -809,7 +833,11 @@ fn ifft_radix2(signal: &mut [Complex]) {
 /// * `n_fft` – FFT length (must be power of two and >= signal.len()).
 ///
 /// Returns `(freqs_hz, single_sided_amplitude, energy)`.
-#[allow(clippy::type_complexity, clippy::needless_range_loop, clippy::if_same_then_else)]
+#[allow(
+    clippy::type_complexity,
+    clippy::needless_range_loop,
+    clippy::if_same_then_else
+)]
 pub fn hilbert_envelope_spectrum(
     signal: &[f64],
     fs_hz: f64,
@@ -867,7 +895,15 @@ pub fn hilbert_envelope_spectrum(
         let freq_val = i as f64 * fs_hz / n_fft as f64;
         freqs.push(freq_val);
         // Zero out high‑frequency components to focus on low‑frequency envelope
-        let amp_filtered = if freq_val > 2000.0 { 0.0 } else { if i == 0 { 0.0 } else { amp } };
+        let amp_filtered = if freq_val > 2000.0 {
+            0.0
+        } else {
+            if i == 0 {
+                0.0
+            } else {
+                amp
+            }
+        };
         amplitudes.push(amp_filtered);
         energies.push(mag * mag);
     }
@@ -891,7 +927,11 @@ pub fn narrowband_fft_tracking(
             count += 1;
         }
     }
-    if count == 0 { 0.0 } else { sum / count as f64 }
+    if count == 0 {
+        0.0
+    } else {
+        sum / count as f64
+    }
 }
 
 // ---------------------------------------------------------------------

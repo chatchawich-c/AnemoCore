@@ -55,6 +55,10 @@ pub const PHI_INV2: f64 = 0.38196601125010515;
 pub const GOLDEN_ANGLE_RAD: f64 = 2.3999632297286533;
 
 #[cfg(feature = "std")]
+pub mod heat_diffusion;
+#[cfg(feature = "std")]
+pub mod lubricant;
+#[cfg(feature = "std")]
 pub mod microsite;
 #[cfg(feature = "std")]
 pub mod oa;
@@ -68,10 +72,6 @@ pub mod tribology;
 pub mod wake;
 #[cfg(feature = "std")]
 pub mod wra;
-#[cfg(feature = "std")]
-pub mod heat_diffusion;
-#[cfg(feature = "std")]
-pub mod lubricant;
 
 #[cfg(feature = "std")]
 pub mod rl_derating;

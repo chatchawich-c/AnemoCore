@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-#![allow(unused_variables, clippy::too_many_arguments, clippy::manual_range_contains, clippy::manual_is_multiple_of, clippy::manual_clamp, clippy::needless_range_loop, non_snake_case)]
+#![allow(
+    unused_variables,
+    clippy::too_many_arguments,
+    clippy::manual_range_contains,
+    clippy::manual_is_multiple_of,
+    clippy::manual_clamp,
+    clippy::needless_range_loop,
+    non_snake_case
+)]
 //! Fleet SCADA and health diagnostics (enabled with feature="fleet").
 
 /// Result of SARIMAX fitting: vector of estimated parameters.
@@ -255,7 +263,9 @@ pub fn harmonise_scada_series(
     target_temp: &[f64],
     convert_kw_to_mw: bool,
 ) -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, f64) {
-    let len = wind_speed.len().min(active_power.len())
+    let len = wind_speed
+        .len()
+        .min(active_power.len())
         .min(ambient_temp.len())
         .min(target_temp.len());
     let mut ws = Vec::with_capacity(len);
@@ -268,7 +278,15 @@ pub fn harmonise_scada_series(
         let p = active_power[i];
         let a = ambient_temp[i];
         let t = target_temp[i];
-        if w.is_finite() && w >= 0.0 && (p.is_finite() || p.is_infinite()) && p >= 0.0 && a.is_finite() && a >= -40.0 && a <= 120.0 && t.is_finite() {
+        if w.is_finite()
+            && w >= 0.0
+            && (p.is_finite() || p.is_infinite())
+            && p >= 0.0
+            && a.is_finite()
+            && a >= -40.0
+            && a <= 120.0
+            && t.is_finite()
+        {
             ws.push(w);
             let power = if convert_kw_to_mw { p * 0.001 } else { p };
             ap.push(power);
@@ -289,13 +307,15 @@ pub fn fit_linear_nbm(
     ambient_temp: &[f64],
     target_temp: &[f64],
 ) -> Result<([f64; 4], f64), &'static str> {
-    let n = wind_speed.len().min(active_power.len())
+    let n = wind_speed
+        .len()
+        .min(active_power.len())
         .min(ambient_temp.len())
         .min(target_temp.len());
     if n < 4 {
         return Err("insufficient data points");
     }
-// Ridge regularization will be added after xtx allocation
+    // Ridge regularization will be added after xtx allocation
     let mut x = vec![vec![0.0_f64; 4]; n];
     let mut y = vec![0.0_f64; n];
     for i in 0..n {
@@ -323,54 +343,57 @@ pub fn fit_linear_nbm(
         }
     }
     // Solve via Gaussian elimination with partial pivoting
-let mut a = xtx;
-let mut b = xty;
-let m = 4usize;
-for i in 0..m {
-    // pivot selection
-    let mut max_row = i;
-    for r in i + 1..m {
-        if a[r][i].abs() > a[max_row][i].abs() {
-            max_row = r;
-        }
-    }
-    a.swap(i, max_row);
-    b.swap(i, max_row);
-    let piv = a[i][i];
-    if piv.abs() < 1e-12 {
-        return Err("singular matrix");
-    }
-    for c in i..m {
-        a[i][c] /= piv;
-    }
-    b[i] /= piv;
-    // eliminate other rows
-    for r in 0..m {
-        if r != i {
-            let factor = a[r][i];
-            for c in i..m {
-                a[r][c] -= factor * a[i][c];
+    let mut a = xtx;
+    let mut b = xty;
+    let m = 4usize;
+    for i in 0..m {
+        // pivot selection
+        let mut max_row = i;
+        for r in i + 1..m {
+            if a[r][i].abs() > a[max_row][i].abs() {
+                max_row = r;
             }
-            b[r] -= factor * b[i];
+        }
+        a.swap(i, max_row);
+        b.swap(i, max_row);
+        let piv = a[i][i];
+        if piv.abs() < 1e-12 {
+            return Err("singular matrix");
+        }
+        for c in i..m {
+            a[i][c] /= piv;
+        }
+        b[i] /= piv;
+        // eliminate other rows
+        for r in 0..m {
+            if r != i {
+                let factor = a[r][i];
+                for c in i..m {
+                    a[r][c] -= factor * a[i][c];
+                }
+                b[r] -= factor * b[i];
+            }
         }
     }
-}
-let coeffs = [b[0], b[1], b[2], b[3]];
-// Compute R²
-let mut ss_res = 0.0_f64;
-let mut ss_tot = 0.0_f64;
-let mean_y = y.iter().sum::<f64>() / n as f64;
-for i in 0..n {
-    let pred = coeffs[0] + coeffs[1] * wind_speed[i] + coeffs[2] * active_power[i] + coeffs[3] * ambient_temp[i];
-    ss_res += (y[i] - pred).powi(2);
-    ss_tot += (y[i] - mean_y).powi(2);
-}
-let r2 = if ss_tot.abs() < 1e-12 { 1.0 } else { 1.0 - ss_res / ss_tot };
-Ok((coeffs, r2))
-
-
-
-
+    let coeffs = [b[0], b[1], b[2], b[3]];
+    // Compute R²
+    let mut ss_res = 0.0_f64;
+    let mut ss_tot = 0.0_f64;
+    let mean_y = y.iter().sum::<f64>() / n as f64;
+    for i in 0..n {
+        let pred = coeffs[0]
+            + coeffs[1] * wind_speed[i]
+            + coeffs[2] * active_power[i]
+            + coeffs[3] * ambient_temp[i];
+        ss_res += (y[i] - pred).powi(2);
+        ss_tot += (y[i] - mean_y).powi(2);
+    }
+    let r2 = if ss_tot.abs() < 1e-12 {
+        1.0
+    } else {
+        1.0 - ss_res / ss_tot
+    };
+    Ok((coeffs, r2))
 }
 
 /// Compute expected temperature and residuals given NBM coefficients.
@@ -381,13 +404,18 @@ pub fn compute_nbm_residuals(
     ambient_temp: &[f64],
     measured_temp: &[f64],
 ) -> (Vec<f64>, Vec<f64>) {
-    let n = wind_speed.len().min(active_power.len())
+    let n = wind_speed
+        .len()
+        .min(active_power.len())
         .min(ambient_temp.len())
         .min(measured_temp.len());
     let mut expected = Vec::with_capacity(n);
     let mut residual = Vec::with_capacity(n);
     for i in 0..n {
-        let exp = coeffs[0] + coeffs[1] * wind_speed[i] + coeffs[2] * active_power[i] + coeffs[3] * ambient_temp[i];
+        let exp = coeffs[0]
+            + coeffs[1] * wind_speed[i]
+            + coeffs[2] * active_power[i]
+            + coeffs[3] * ambient_temp[i];
         expected.push(exp);
         residual.push(measured_temp[i] - exp);
     }
@@ -447,7 +475,11 @@ pub fn estimate_degradation_slope(monthly_residuals: &[f64]) -> (f64, f64, f64) 
         ss_res += (y - pred).powi(2);
         ss_tot += (y - mean_y).powi(2);
     }
-    let r2 = if ss_tot.abs() < 1e-12 { 1.0 } else { 1.0 - ss_res / ss_tot };
+    let r2 = if ss_tot.abs() < 1e-12 {
+        1.0
+    } else {
+        1.0 - ss_res / ss_tot
+    };
     (slope, intercept, r2)
 }
 
@@ -464,25 +496,40 @@ pub fn kmeans_power_curve_underperformance(
     let mut p_min = f64::INFINITY;
     let mut p_max = f64::NEG_INFINITY;
     for &v in wind_speed {
-        if v < ws_min { ws_min = v; }
-        if v > ws_max { ws_max = v; }
+        if v < ws_min {
+            ws_min = v;
+        }
+        if v > ws_max {
+            ws_max = v;
+        }
     }
     for &p in active_power {
-        if p < p_min { p_min = p; }
-        if p > p_max { p_max = p; }
+        if p < p_min {
+            p_min = p;
+        }
+        if p > p_max {
+            p_max = p;
+        }
     }
     let ws_range = (ws_max - ws_min).max(1e-9);
     let p_range = (p_max - p_min).max(1e-9);
     let mut points = Vec::with_capacity(wind_speed.len());
     for i in 0..wind_speed.len() {
-        points.push(((wind_speed[i] - ws_min) / ws_range, (active_power[i] - p_min) / p_range));
+        points.push((
+            (wind_speed[i] - ws_min) / ws_range,
+            (active_power[i] - p_min) / p_range,
+        ));
     }
     // Initialise centroids: max power point = nominal, min power point = underperforming
     let mut centroid_nom = (0.0_f64, 0.0_f64);
     let mut centroid_under = (1.0_f64, 1.0_f64);
     for &(ws, p) in &points {
-        if p > centroid_nom.1 { centroid_nom = (ws, p); }
-        if p < centroid_under.1 { centroid_under = (ws, p); }
+        if p > centroid_nom.1 {
+            centroid_nom = (ws, p);
+        }
+        if p < centroid_under.1 {
+            centroid_under = (ws, p);
+        }
     }
     // Iterate
     for _ in 0..max_iter {
@@ -494,29 +541,37 @@ pub fn kmeans_power_curve_underperformance(
             let d_nom = libm::hypot(ws - centroid_nom.0, p - centroid_nom.1);
             let d_under = libm::hypot(ws - centroid_under.0, p - centroid_under.1);
             if d_nom <= d_under {
-                sum_nom.0 += ws; sum_nom.1 += p; count_nom += 1;
+                sum_nom.0 += ws;
+                sum_nom.1 += p;
+                count_nom += 1;
             } else {
-                sum_under.0 += ws; sum_under.1 += p; count_under += 1;
+                sum_under.0 += ws;
+                sum_under.1 += p;
+                count_under += 1;
             }
         }
         if count_nom > 0 {
             centroid_nom = (sum_nom.0 / count_nom as f64, sum_nom.1 / count_nom as f64);
         }
         if count_under > 0 {
-            centroid_under = (sum_under.0 / count_under as f64, sum_under.1 / count_under as f64);
+            centroid_under = (
+                sum_under.0 / count_under as f64,
+                sum_under.1 / count_under as f64,
+            );
         }
     }
     let total = points.len() as f64;
-    let under_count = points.iter().filter(|&&(ws, p)| {
-        let d_nom = libm::hypot(ws - centroid_nom.0, p - centroid_nom.1);
-        let d_under = libm::hypot(ws - centroid_under.0, p - centroid_under.1);
-        d_under < d_nom
-    }).count();
+    let under_count = points
+        .iter()
+        .filter(|&&(ws, p)| {
+            let d_nom = libm::hypot(ws - centroid_nom.0, p - centroid_nom.1);
+            let d_under = libm::hypot(ws - centroid_under.0, p - centroid_under.1);
+            d_under < d_nom
+        })
+        .count();
     let under_frac = under_count as f64 / total;
     // De‑normalize centroids back to original units
-    let denorm = |c: (f64, f64)| -> [f64; 2] {
-        [c.0 * ws_range + ws_min, c.1 * p_range + p_min]
-    };
+    let denorm = |c: (f64, f64)| -> [f64; 2] { [c.0 * ws_range + ws_min, c.1 * p_range + p_min] };
     (under_frac, denorm(centroid_nom), denorm(centroid_under))
 }
 
@@ -631,35 +686,79 @@ mod scada_extra_tests {
     }
 }
 
-pub fn build_sparse_knn_laplacian(coords: &[(f64, f64)], k: usize, sigma_dist: f64) -> Vec<Vec<(usize, f64)>> {
+pub fn build_sparse_knn_laplacian(
+    coords: &[(f64, f64)],
+    k: usize,
+    sigma_dist: f64,
+) -> Vec<Vec<(usize, f64)>> {
     let n = coords.len();
-    if n == 0 { return Vec::new(); }
+    if n == 0 {
+        return Vec::new();
+    }
     let k_eff = k.min(n.saturating_sub(1));
-    (0..n).map(|i| {
-        if k_eff == 0 { return vec![(i, 1.0)]; }
-        let mut dists: Vec<(usize, f64)> = (0..n).filter(|&j| j != i)
-            .map(|j| (j, (coords[i].0 - coords[j].0).hypot(coords[i].1 - coords[j].1))).collect();
-        dists.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(core::cmp::Ordering::Equal));
-        dists.truncate(k_eff);
-        let scale = if sigma_dist > 1e-12 { sigma_dist } else { (dists.iter().map(|x| x.1).sum::<f64>() / dists.len() as f64).max(1.0) };
-        let inv_2s2 = 1.0 / (2.0 * scale * scale);
-        let mut deg = 0.0;
-        let ws: Vec<(usize, f64)> = dists.into_iter().map(|(j, d)| { let w = (-d * d * inv_2s2).exp().max(1e-12); deg += w; (j, w) }).collect();
-        let mut row = Vec::with_capacity(k_eff + 1);
-        row.push((i, 1.0));
-        for (j, w) in ws { row.push((j, -w / deg)); }
-        row
-    }).collect()
+    (0..n)
+        .map(|i| {
+            if k_eff == 0 {
+                return vec![(i, 1.0)];
+            }
+            let mut dists: Vec<(usize, f64)> = (0..n)
+                .filter(|&j| j != i)
+                .map(|j| {
+                    (
+                        j,
+                        (coords[i].0 - coords[j].0).hypot(coords[i].1 - coords[j].1),
+                    )
+                })
+                .collect();
+            dists.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(core::cmp::Ordering::Equal));
+            dists.truncate(k_eff);
+            let scale = if sigma_dist > 1e-12 {
+                sigma_dist
+            } else {
+                (dists.iter().map(|x| x.1).sum::<f64>() / dists.len() as f64).max(1.0)
+            };
+            let inv_2s2 = 1.0 / (2.0 * scale * scale);
+            let mut deg = 0.0;
+            let ws: Vec<(usize, f64)> = dists
+                .into_iter()
+                .map(|(j, d)| {
+                    let w = (-d * d * inv_2s2).exp().max(1e-12);
+                    deg += w;
+                    (j, w)
+                })
+                .collect();
+            let mut row = Vec::with_capacity(k_eff + 1);
+            row.push((i, 1.0));
+            for (j, w) in ws {
+                row.push((j, -w / deg));
+            }
+            row
+        })
+        .collect()
 }
 
 pub fn causal_modwt_db4(series: &[f64], levels: usize) -> (Vec<Vec<f64>>, Vec<f64>) {
     let n = series.len();
-    if n == 0 || levels == 0 { return (Vec::new(), series.to_vec()); }
-    const G: [f64; 8] = [-0.010597401784997278, 0.032883011666982945, 0.030841381835986965, -0.18703481171888114,
-                         -0.02798376941698385, 0.6308807679295904, 0.7148465705525415, 0.23037781330885523];
+    if n == 0 || levels == 0 {
+        return (Vec::new(), series.to_vec());
+    }
+    const G: [f64; 8] = [
+        -0.010597401784997278,
+        0.032883011666982945,
+        0.030841381835986965,
+        -0.18703481171888114,
+        -0.02798376941698385,
+        0.6308807679295904,
+        0.7148465705525415,
+        0.23037781330885523,
+    ];
     let s2 = core::f64::consts::FRAC_1_SQRT_2;
-    let mut gt = [0.0; 8]; let mut ht = [0.0; 8];
-    for l in 0..8 { gt[l] = G[l] * s2; ht[l] = (if l % 2 == 0 { 1.0 } else { -1.0 }) * gt[7 - l]; }
+    let mut gt = [0.0; 8];
+    let mut ht = [0.0; 8];
+    for l in 0..8 {
+        gt[l] = G[l] * s2;
+        ht[l] = (if l % 2 == 0 { 1.0 } else { -1.0 }) * gt[7 - l];
+    }
     let mut vp = series.to_vec();
     let mut details = Vec::with_capacity(levels);
     for j in 0..levels {
@@ -668,41 +767,81 @@ pub fn causal_modwt_db4(series: &[f64], levels: usize) -> (Vec<Vec<f64>>, Vec<f6
         for t in 0..n {
             for l in 0..8 {
                 let v = vp[t.saturating_sub(l * stride)];
-                wj[t] += ht[l] * v; vj[t] += gt[l] * v;
+                wj[t] += ht[l] * v;
+                vj[t] += gt[l] * v;
             }
         }
-        details.push(wj); vp = vj;
+        details.push(wj);
+        vp = vj;
     }
     (details, vp)
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct LaplaceSarimaxDualGuardOutput {
-    pub rectified_residuals: Vec<Vec<f64>>, pub fast_scores: Vec<f64>, pub slow_scores: Vec<f64>,
-    pub fast_alarms: Vec<bool>, pub slow_alarms: Vec<bool>, pub dual_guard_alarms: Vec<bool>,
+    pub rectified_residuals: Vec<Vec<f64>>,
+    pub fast_scores: Vec<f64>,
+    pub slow_scores: Vec<f64>,
+    pub fast_alarms: Vec<bool>,
+    pub slow_alarms: Vec<bool>,
+    pub dual_guard_alarms: Vec<bool>,
 }
 
 pub fn laplace_sarimax_dual_guard(
-    residuals: &[Vec<f64>], coords: &[(f64, f64)], k: usize, sigma_dist: f64,
-    modwt_levels: usize, fast_threshold: f64, slow_threshold: f64,
+    residuals: &[Vec<f64>],
+    coords: &[(f64, f64)],
+    k: usize,
+    sigma_dist: f64,
+    modwt_levels: usize,
+    fast_threshold: f64,
+    slow_threshold: f64,
 ) -> LaplaceSarimaxDualGuardOutput {
     let nt = residuals.len().min(coords.len());
-    let steps = residuals.iter().take(nt).map(|r| r.len()).min().unwrap_or(0);
+    let steps = residuals
+        .iter()
+        .take(nt)
+        .map(|r| r.len())
+        .min()
+        .unwrap_or(0);
     let lap = build_sparse_knn_laplacian(&coords[..nt], k, sigma_dist);
     let mut rect = vec![vec![0.0; steps]; nt];
     for t in 0..steps {
         for i in 0..nt {
-            rect[i][t] = lap[i].iter().map(|&(j, c)| c * residuals[j][t]).sum::<f64>().max(0.0);
+            rect[i][t] = lap[i]
+                .iter()
+                .map(|&(j, c)| c * residuals[j][t])
+                .sum::<f64>()
+                .max(0.0);
         }
     }
     let (mut fs, mut ss, mut fa, mut sa, mut da) = (vec![], vec![], vec![], vec![], vec![]);
     for i in 0..nt {
         let fsc = rect[i].iter().copied().fold(0.0_f64, f64::max);
         let (det, sm) = causal_modwt_db4(&rect[i], modwt_levels.max(1));
-        let rms = det.last().map(|d| if d.is_empty() { 0.0 } else { (d.iter().map(|v| v * v).sum::<f64>() / d.len() as f64).sqrt() }).unwrap_or(0.0);
+        let rms = det
+            .last()
+            .map(|d| {
+                if d.is_empty() {
+                    0.0
+                } else {
+                    (d.iter().map(|v| v * v).sum::<f64>() / d.len() as f64).sqrt()
+                }
+            })
+            .unwrap_or(0.0);
         let ssc = sm.iter().copied().fold(0.0_f64, f64::max) + rms;
         let (f_al, s_al) = (fsc > fast_threshold, ssc > slow_threshold);
-        fs.push(fsc); ss.push(ssc); fa.push(f_al); sa.push(s_al); da.push(f_al || s_al);
+        fs.push(fsc);
+        ss.push(ssc);
+        fa.push(f_al);
+        sa.push(s_al);
+        da.push(f_al || s_al);
     }
-    LaplaceSarimaxDualGuardOutput { rectified_residuals: rect, fast_scores: fs, slow_scores: ss, fast_alarms: fa, slow_alarms: sa, dual_guard_alarms: da }
+    LaplaceSarimaxDualGuardOutput {
+        rectified_residuals: rect,
+        fast_scores: fs,
+        slow_scores: ss,
+        fast_alarms: fa,
+        slow_alarms: sa,
+        dual_guard_alarms: da,
+    }
 }

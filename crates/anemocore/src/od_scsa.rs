@@ -4,12 +4,7 @@ use core_nonparam::tridiag_ops::{tridiag_kth_eigenvalue, tridiag_shifted_solve};
 
 /// Reconstruct positive envelope `y` (`len <= 64`) using negative bound states `lambda_n < -noise_eps`
 /// of `H_h = -h^2 D_2 - diag(y)`. Returns `(n_bound_states, ecm_sharpness, reconstructed_energy)`.
-pub fn od_scsa_analyze(
-    y: &[f64],
-    d_theta: f64,
-    h_param: f64,
-    noise_eps: f64,
-) -> (usize, f64, f64) {
+pub fn od_scsa_analyze(y: &[f64], d_theta: f64, h_param: f64, noise_eps: f64) -> (usize, f64, f64) {
     let n = y.len().min(64);
     if n < 4 || d_theta <= 0.0 || h_param <= 0.0 {
         return (0, 0.0, 0.0);
@@ -43,7 +38,15 @@ pub fn od_scsa_analyze(
             rhs[i] = 1.0 / libm::sqrt(n as f64);
         }
         for _ in 0..3 {
-            tridiag_shifted_solve(&diag[..n], &off[..(n - 1)], lam - 1e-6, &rhs[..n], &mut psi[..n], &mut c_scr[..n], &mut d_scr[..n]);
+            tridiag_shifted_solve(
+                &diag[..n],
+                &off[..(n - 1)],
+                lam - 1e-6,
+                &rhs[..n],
+                &mut psi[..n],
+                &mut c_scr[..n],
+                &mut d_scr[..n],
+            );
             let mut norm2 = 0.0;
             for i in 0..n {
                 norm2 += psi[i] * psi[i] * d_theta;
@@ -65,7 +68,11 @@ pub fn od_scsa_analyze(
         sum_sqrt += libm::sqrt(v);
         total_e += v;
     }
-    let ecm = if sum_sqrt > 1e-12 { 1.0 / (sum_sqrt * sum_sqrt) } else { 0.0 };
+    let ecm = if sum_sqrt > 1e-12 {
+        1.0 / (sum_sqrt * sum_sqrt)
+    } else {
+        0.0
+    };
     (n_bound, ecm, total_e)
 }
 
@@ -81,7 +88,11 @@ pub fn tune_youden_threshold(healthy_scores: &[f64], fault_scores: &[f64], max_f
         let far = fp / (healthy_scores.len() as f64);
         if far <= max_far {
             let tp = fault_scores.iter().filter(|&&s| s >= cand).count() as f64;
-            let tpr = if fault_scores.is_empty() { 0.0 } else { tp / (fault_scores.len() as f64) };
+            let tpr = if fault_scores.is_empty() {
+                0.0
+            } else {
+                tp / (fault_scores.len() as f64)
+            };
             let j = tpr - far;
             if j > best_j {
                 best_j = j;

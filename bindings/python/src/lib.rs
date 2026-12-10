@@ -77,13 +77,11 @@ pub fn py_beddoes_leishman_stall(
 ) -> PyResult<(bool, f64, f64)> {
     py.allow_threads(|| {
         let mut st = state;
-        let (attached, lift) = anemocore_crate::aero::beddoes_leishman_stall(
-            cl_static, alpha_deg, dt, &mut st,
-        );
+        let (attached, lift) =
+            anemocore_crate::aero::beddoes_leishman_stall(cl_static, alpha_deg, dt, &mut st);
         Ok((attached, lift, st))
     })
 }
-
 
 #[pyfunction]
 pub fn py_aero_torque_thrust_curve(
@@ -109,106 +107,242 @@ pub fn py_aero_torque_thrust_curve(
 pub fn py_mixed_ehl_asperity_load(py: Python, args: PyReadonlyArray1<f64>) -> PyResult<f64> {
     let vals = args.as_slice()?;
     if vals.len() < 3 {
-        return Err(PyValueError::new_err("expected 3 arguments: l_we, l_sd, sigma".to_string()));
+        return Err(PyValueError::new_err(
+            "expected 3 arguments: l_we, l_sd, sigma".to_string(),
+        ));
     }
-    py.allow_threads(|| Ok(anemocore_crate::tribology::mixed_ehl_asperity_load(vals[0], vals[1], vals[2])))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::tribology::mixed_ehl_asperity_load(
+            vals[0], vals[1], vals[2],
+        ))
+    })
 }
 
 #[pyfunction]
 pub fn py_micropitting_fatigue_index(py: Python, args: PyReadonlyArray1<f64>) -> PyResult<f64> {
     let vals = args.as_slice()?;
     if vals.len() < 2 {
-        return Err(PyValueError::new_err("expected 2 arguments: stress, cycles".to_string()));
+        return Err(PyValueError::new_err(
+            "expected 2 arguments: stress, cycles".to_string(),
+        ));
     }
     let cycles = vals[1] as u64;
-    py.allow_threads(|| Ok(anemocore_crate::tribology::micropitting_fatigue_index(vals[0], cycles)))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::tribology::micropitting_fatigue_index(
+            vals[0], cycles,
+        ))
+    })
 }
 
 #[pyfunction]
 pub fn py_bearing_spall_progression(py: Python, args: PyReadonlyArray1<f64>) -> PyResult<f64> {
     let vals = args.as_slice()?;
     if vals.len() < 2 {
-        return Err(PyValueError::new_err("expected 2 arguments: spall_size, time_hours".to_string()));
+        return Err(PyValueError::new_err(
+            "expected 2 arguments: spall_size, time_hours".to_string(),
+        ));
     }
-    py.allow_threads(|| Ok(anemocore_crate::tribology::bearing_spall_progression(vals[0], vals[1])))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::tribology::bearing_spall_progression(
+            vals[0], vals[1],
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_lubricant_degradation_viscosity(py: Python, args: PyReadonlyArray1<f64>) -> PyResult<f64> {
+pub fn py_lubricant_degradation_viscosity(
+    py: Python,
+    args: PyReadonlyArray1<f64>,
+) -> PyResult<f64> {
     let vals = args.as_slice()?;
     if vals.len() < 2 {
-        return Err(PyValueError::new_err("expected 2 arguments: temp_c, shear_rate".to_string()));
+        return Err(PyValueError::new_err(
+            "expected 2 arguments: temp_c, shear_rate".to_string(),
+        ));
     }
-    py.allow_threads(|| Ok(anemocore_crate::tribology::lubricant_degradation_viscosity(vals[0], vals[1])))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::tribology::lubricant_degradation_viscosity(
+            vals[0], vals[1],
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_sarimax_fit(py: Python, y: Vec<f64>, exog: Vec<f64>, p: usize, d: usize, q: usize, P: usize, D: usize, Q: usize, s: usize) -> PyResult<Vec<f64>> {
-    py.allow_threads(|| Ok(anemocore_crate::scada_fleet::sarimax_fit(&y, &exog, p, d, q, P, D, Q, s)))
+pub fn py_sarimax_fit(
+    py: Python,
+    y: Vec<f64>,
+    exog: Vec<f64>,
+    p: usize,
+    d: usize,
+    q: usize,
+    P: usize,
+    D: usize,
+    Q: usize,
+    s: usize,
+) -> PyResult<Vec<f64>> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::scada_fleet::sarimax_fit(
+            &y, &exog, p, d, q, P, D, Q, s,
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_sarimax_forecast_residuals(py: Python, y: Vec<f64>, params: Vec<f64>, sigma: f64) -> PyResult<Vec<f64>> {
-    py.allow_threads(|| Ok(anemocore_crate::scada_fleet::sarimax_forecast_residuals(&y, &params, sigma)))
+pub fn py_sarimax_forecast_residuals(
+    py: Python,
+    y: Vec<f64>,
+    params: Vec<f64>,
+    sigma: f64,
+) -> PyResult<Vec<f64>> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::scada_fleet::sarimax_forecast_residuals(
+            &y, &params, sigma,
+        ))
+    })
 }
 #[pyfunction]
 pub fn py_fleet_cross_turbine_residual(py: Python, data: Vec<Vec<f64>>) -> PyResult<Vec<Vec<f64>>> {
-    py.allow_threads(|| Ok(anemocore_crate::scada_fleet::fleet_cross_turbine_residual(&data)))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::scada_fleet::fleet_cross_turbine_residual(
+            &data,
+        ))
+    })
 }
 
 #[pyfunction]
 pub fn py_multi_domain_health_index(py: Python, args: PyReadonlyArray1<f64>) -> PyResult<f64> {
     let vals = args.as_slice()?;
     if vals.len() != 3 {
-        return Err(PyValueError::new_err("expected 3 arguments: thermal, power_curve, vibration".to_string()));
+        return Err(PyValueError::new_err(
+            "expected 3 arguments: thermal, power_curve, vibration".to_string(),
+        ));
     }
     let thermal = vals[0];
     let power_curve = vals[1];
     let vibration = vals[2];
-    py.allow_threads(|| Ok(anemocore_crate::scada_fleet::multi_domain_health_index(thermal, power_curve, vibration)))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::scada_fleet::multi_domain_health_index(
+            thermal,
+            power_curve,
+            vibration,
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_scada_missingness_diagnostic(py: Python, missing: PyReadonlyArray1<bool>, wind_speed: PyReadonlyArray1<f64>) -> PyResult<(f64, f64, f64)> {
+pub fn py_scada_missingness_diagnostic(
+    py: Python,
+    missing: PyReadonlyArray1<bool>,
+    wind_speed: PyReadonlyArray1<f64>,
+) -> PyResult<(f64, f64, f64)> {
     let missing_slice = missing.as_slice()?;
     let wind_slice = wind_speed.as_slice()?;
-    py.allow_threads(|| Ok(anemocore_crate::scada_fleet::scada_missingness_diagnostic(missing_slice, wind_slice)))
+    py.allow_threads(|| {
+        Ok(anemocore_crate::scada_fleet::scada_missingness_diagnostic(
+            missing_slice,
+            wind_slice,
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_compute_lcoe(py: Python, capex: f64, fixed_opex: f64, variable_opex: f64, discount_rate: f64, lifetime_years: f64, annual_energy_mwh: f64) -> PyResult<f64> {
-    py.allow_threads(|| Ok(anemocore_crate::econ_risk::compute_lcoe(capex, fixed_opex, variable_opex, discount_rate, lifetime_years, annual_energy_mwh)))
+pub fn py_compute_lcoe(
+    py: Python,
+    capex: f64,
+    fixed_opex: f64,
+    variable_opex: f64,
+    discount_rate: f64,
+    lifetime_years: f64,
+    annual_energy_mwh: f64,
+) -> PyResult<f64> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::econ_risk::compute_lcoe(
+            capex,
+            fixed_opex,
+            variable_opex,
+            discount_rate,
+            lifetime_years,
+            annual_energy_mwh,
+        ))
+    })
 }
 
 #[pyfunction]
 
-pub fn py_compute_lcoh(py: Python, capex: f64, fixed_opex: f64, variable_opex: f64, discount_rate: f64, lifetime_years: f64, annual_energy_mwh: f64, efficiency_h2: f64) -> PyResult<f64> {
-    py.allow_threads(|| Ok(anemocore_crate::econ_risk::compute_lcoh(capex, fixed_opex, variable_opex, discount_rate, lifetime_years, annual_energy_mwh, efficiency_h2)))
+pub fn py_compute_lcoh(
+    py: Python,
+    capex: f64,
+    fixed_opex: f64,
+    variable_opex: f64,
+    discount_rate: f64,
+    lifetime_years: f64,
+    annual_energy_mwh: f64,
+    efficiency_h2: f64,
+) -> PyResult<f64> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::econ_risk::compute_lcoh(
+            capex,
+            fixed_opex,
+            variable_opex,
+            discount_rate,
+            lifetime_years,
+            annual_energy_mwh,
+            efficiency_h2,
+        ))
+    })
 }
-
-
-
 
 #[pyfunction]
 
-pub fn py_om_unscheduled_cost_model(py: Python, failure_rate_per_year: f64, repair_duration_hours: f64, mobilization_cost: f64, downtime_revenue_loss_per_hour: f64) -> PyResult<f64> {
-    py.allow_threads(|| Ok(anemocore_crate::econ_risk::om_unscheduled_cost_model(failure_rate_per_year, repair_duration_hours, mobilization_cost, downtime_revenue_loss_per_hour)))
+pub fn py_om_unscheduled_cost_model(
+    py: Python,
+    failure_rate_per_year: f64,
+    repair_duration_hours: f64,
+    mobilization_cost: f64,
+    downtime_revenue_loss_per_hour: f64,
+) -> PyResult<f64> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::econ_risk::om_unscheduled_cost_model(
+            failure_rate_per_year,
+            repair_duration_hours,
+            mobilization_cost,
+            downtime_revenue_loss_per_hour,
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_coupled_monte_carlo_risk(py: Python, seed: u64, n_samples: usize, wind_stddev: f64, drivetrain_failure_rate: f64, price_volatility: f64) -> PyResult<Vec<f64>> {
-    py.allow_threads(|| Ok(anemocore_crate::econ_risk::coupled_monte_carlo_risk(seed, n_samples, wind_stddev, drivetrain_failure_rate, price_volatility)))
+pub fn py_coupled_monte_carlo_risk(
+    py: Python,
+    seed: u64,
+    n_samples: usize,
+    wind_stddev: f64,
+    drivetrain_failure_rate: f64,
+    price_volatility: f64,
+) -> PyResult<Vec<f64>> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::econ_risk::coupled_monte_carlo_risk(
+            seed,
+            n_samples,
+            wind_stddev,
+            drivetrain_failure_rate,
+            price_volatility,
+        ))
+    })
 }
 
 #[pyfunction]
-pub fn py_var_cvar_project_npv(py: Python, samples: Vec<f64>, confidence: f64) -> PyResult<(f64, f64)> {
-    py.allow_threads(|| Ok(anemocore_crate::econ_risk::var_cvar_project_npv(&samples, confidence)))
+pub fn py_var_cvar_project_npv(
+    py: Python,
+    samples: Vec<f64>,
+    confidence: f64,
+) -> PyResult<(f64, f64)> {
+    py.allow_threads(|| {
+        Ok(anemocore_crate::econ_risk::var_cvar_project_npv(
+            &samples, confidence,
+        ))
+    })
 }
-
-
-
-
-
 
 // 1. WEIBULL & QMC
 // =========================================================================
@@ -459,13 +593,26 @@ pub fn py_compute_aep_full_with_model(
 // duplicate _core removed
 
 #[pyfunction]
-fn od_scsa_analyze(py: Python<'_>, y: Vec<f64>, d_theta: f64, h_param: f64, noise_eps: f64) -> (usize, f64, f64) {
+fn od_scsa_analyze(
+    py: Python<'_>,
+    y: Vec<f64>,
+    d_theta: f64,
+    h_param: f64,
+    noise_eps: f64,
+) -> (usize, f64, f64) {
     py.allow_threads(|| anemocore_crate::od_scsa::od_scsa_analyze(&y, d_theta, h_param, noise_eps))
 }
 
 #[pyfunction]
-fn tune_youden_threshold(py: Python<'_>, healthy_scores: Vec<f64>, fault_scores: Vec<f64>, max_far: f64) -> f64 {
-    py.allow_threads(|| anemocore_crate::od_scsa::tune_youden_threshold(&healthy_scores, &fault_scores, max_far))
+fn tune_youden_threshold(
+    py: Python<'_>,
+    healthy_scores: Vec<f64>,
+    fault_scores: Vec<f64>,
+    max_far: f64,
+) -> f64 {
+    py.allow_threads(|| {
+        anemocore_crate::od_scsa::tune_youden_threshold(&healthy_scores, &fault_scores, max_far)
+    })
 }
 
 #[pyfunction]
@@ -474,12 +621,25 @@ fn runs_test(py: Python<'_>, missing_mask: Vec<bool>) -> (f64, f64, usize) {
 }
 
 #[pyfunction]
-fn power_weighted_ad(py: Python<'_>, samples: Vec<f64>, k: f64, c: f64, v_in: f64, v_rated: f64) -> f64 {
+fn power_weighted_ad(
+    py: Python<'_>,
+    samples: Vec<f64>,
+    k: f64,
+    c: f64,
+    v_in: f64,
+    v_rated: f64,
+) -> f64 {
     py.allow_threads(|| {
         let span = (v_rated - v_in).max(1e-6);
         anemocore_crate::power_weighted_ad(
             &samples,
-            |v| if v <= 0.0 { 0.0 } else { 1.0 - (-(v / c).powf(k)).exp() },
+            |v| {
+                if v <= 0.0 {
+                    0.0
+                } else {
+                    1.0 - (-(v / c).powf(k)).exp()
+                }
+            },
             |v| {
                 if v >= v_in && v <= v_rated {
                     let u = (v - v_in) / span;
@@ -585,7 +745,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_heat_diffuse, m)?)?;
     m.add_function(wrap_pyfunction!(py_arrhenius_oil_life, m)?)?;
     m.add_function(wrap_pyfunction!(py_zddp_depletion, m)?)?;
-        m.add_function(wrap_pyfunction!(py_wake_analytic_gradients, m)?)?;
+    m.add_function(wrap_pyfunction!(py_wake_analytic_gradients, m)?)?;
     m.add_function(wrap_pyfunction!(py_estimate_bankable_aep_iec, m)?)?;
     m.add_function(wrap_pyfunction!(py_bearing_fault_frequencies, m)?)?;
     m.add_function(wrap_pyfunction!(py_build_sparse_knn_laplacian, m)?)?;
@@ -1168,7 +1328,6 @@ pub fn py_parse_dem(_py: Python<'_>, path: &str) -> PyResult<Vec<Vec<f64>>> {
     Ok(grid)
 }
 
-
 // ============================================================================
 // Restored Mathematical & Signal Wrappers for v0.2.0 / v0.3.0 Parity
 // ============================================================================
@@ -1328,8 +1487,7 @@ pub fn py_fib_golden_stopping(
     tol: f64,
     max_iter: usize,
 ) -> PyResult<(f64, usize)> {
-    let res =
-        anemocore_crate::fib_qmc::golden_section_stopping_search(dtf, a0, b0, tol, max_iter);
+    let res = anemocore_crate::fib_qmc::golden_section_stopping_search(dtf, a0, b0, tol, max_iter);
     Ok((res.s_star, res.iterations))
 }
 
@@ -1421,7 +1579,10 @@ pub fn py_phyllotaxis_aerothermal_snapshot(
         .copied()
         .fold(t_amb_c + 273.15, f64::max)
         - 273.15;
-    let mean_p_mw = (0.5 * 1.225 * std::f64::consts::PI * (0.5 * rotor_d).powi(2)
+    let mean_p_mw = (0.5
+        * 1.225
+        * std::f64::consts::PI
+        * (0.5 * rotor_d).powi(2)
         * wind_speed.powi(3)
         * 0.42
         * 1e-6)
@@ -1468,7 +1629,9 @@ pub fn py_bartlett_factor_project_vec<'py>(
     let w = w_fs.as_slice()?;
     let p_dim = xs.len();
     if mus.len() != p_dim || istd.len() != p_dim || w.len() != k_dim * p_dim {
-        return Err(PyValueError::new_err("dimension mismatch in Bartlett projection"));
+        return Err(PyValueError::new_err(
+            "dimension mismatch in Bartlett projection",
+        ));
     }
     let mut z = vec![0.0_f64; p_dim];
     for j in 0..p_dim {
@@ -1487,7 +1650,11 @@ pub fn py_bartlett_factor_project_vec<'py>(
 }
 
 #[pyfunction]
-pub fn py_stealth_fdia_wind_check(v_meas: f64, v_est: f64, threshold: f64) -> PyResult<(f64, bool)> {
+pub fn py_stealth_fdia_wind_check(
+    v_meas: f64,
+    v_est: f64,
+    threshold: f64,
+) -> PyResult<(f64, bool)> {
     let residual = (v_meas - v_est).abs();
     Ok((residual, residual > threshold))
 }
@@ -1507,7 +1674,6 @@ pub fn py_rank1_lattice_qmc<'py>(
     let pts = anemocore_crate::fib_qmc::rank1_lattice_qmc_vec(n_points, generator, shift);
     Ok(PyArray1::from_vec_bound(py, pts))
 }
-
 
 #[pyfunction]
 pub fn py_kam_vsg_step3(
@@ -1589,24 +1755,66 @@ fn py_zddp_depletion(
 }
 
 #[pyfunction]
-fn py_wake_analytic_gradients(c_t: f64, k_w: f64, d: f64, x: f64, y: f64, z: f64, gamma: f64) -> (f64, f64, f64) {
+fn py_wake_analytic_gradients(
+    c_t: f64,
+    k_w: f64,
+    d: f64,
+    x: f64,
+    y: f64,
+    z: f64,
+    gamma: f64,
+) -> (f64, f64, f64) {
     anemocore_crate::wake::wake_analytic_gradients(c_t, k_w, d, x, y, z, gamma)
 }
 #[pyfunction]
 #[pyo3(signature = (aep_gross_mwh, loss_fractions, uncertainty_components_pct, aep_actual_mwh=None))]
-fn py_estimate_bankable_aep_iec(aep_gross_mwh: f64, loss_fractions: Vec<f64>, uncertainty_components_pct: Vec<f64>, aep_actual_mwh: Option<f64>) -> (f64, f64, f64, f64, f64, f64, f64) {
-    let r = anemocore_crate::oa::estimate_bankable_aep_iec61400_15(aep_gross_mwh, &loss_fractions, &uncertainty_components_pct, aep_actual_mwh);
-    (r.aep_net_mwh, r.p50_mwh, r.p75_mwh, r.p90_mwh, r.p99_mwh, r.sigma_tot_pct, r.eya_gap_pct)
+fn py_estimate_bankable_aep_iec(
+    aep_gross_mwh: f64,
+    loss_fractions: Vec<f64>,
+    uncertainty_components_pct: Vec<f64>,
+    aep_actual_mwh: Option<f64>,
+) -> (f64, f64, f64, f64, f64, f64, f64) {
+    let r = anemocore_crate::oa::estimate_bankable_aep_iec61400_15(
+        aep_gross_mwh,
+        &loss_fractions,
+        &uncertainty_components_pct,
+        aep_actual_mwh,
+    );
+    (
+        r.aep_net_mwh,
+        r.p50_mwh,
+        r.p75_mwh,
+        r.p90_mwh,
+        r.p99_mwh,
+        r.sigma_tot_pct,
+        r.eya_gap_pct,
+    )
 }
 #[pyfunction]
-fn py_bearing_fault_frequencies(nb: usize, db_mm: f64, dc_mm: f64, contact_angle_rad: f64, shaft_freq_hz: f64) -> PyResult<(f64, f64, f64, f64, f64)> {
-    anemocore_crate::tribology::bearing_fault_frequencies(nb, db_mm, dc_mm, contact_angle_rad, shaft_freq_hz)
-        .map(|f| (f.bpfo, f.bpfi, f.bsf, f.ftf, f.sanity_sum_error))
-        .map_err(pyo3::exceptions::PyValueError::new_err)
+fn py_bearing_fault_frequencies(
+    nb: usize,
+    db_mm: f64,
+    dc_mm: f64,
+    contact_angle_rad: f64,
+    shaft_freq_hz: f64,
+) -> PyResult<(f64, f64, f64, f64, f64)> {
+    anemocore_crate::tribology::bearing_fault_frequencies(
+        nb,
+        db_mm,
+        dc_mm,
+        contact_angle_rad,
+        shaft_freq_hz,
+    )
+    .map(|f| (f.bpfo, f.bpfi, f.bsf, f.ftf, f.sanity_sum_error))
+    .map_err(pyo3::exceptions::PyValueError::new_err)
 }
 #[pyfunction]
 #[pyo3(signature = (coords, k=6, sigma_dist=0.0))]
-fn py_build_sparse_knn_laplacian(coords: Vec<(f64, f64)>, k: usize, sigma_dist: f64) -> Vec<Vec<(usize, f64)>> {
+fn py_build_sparse_knn_laplacian(
+    coords: Vec<(f64, f64)>,
+    k: usize,
+    sigma_dist: f64,
+) -> Vec<Vec<(usize, f64)>> {
     anemocore_crate::scada_fleet::build_sparse_knn_laplacian(&coords, k, sigma_dist)
 }
 #[pyfunction]
@@ -1616,37 +1824,124 @@ fn py_causal_modwt_db4(series: Vec<f64>, levels: usize) -> (Vec<Vec<f64>>, Vec<f
 }
 #[pyfunction]
 #[pyo3(signature = (residuals, coords, k=6, sigma_dist=0.0, modwt_levels=3, fast_threshold=3.5, slow_threshold=2.5))]
-fn py_laplace_sarimax_dual_guard(residuals: Vec<Vec<f64>>, coords: Vec<(f64, f64)>, k: usize, sigma_dist: f64, modwt_levels: usize, fast_threshold: f64, slow_threshold: f64) -> (Vec<Vec<f64>>, Vec<f64>, Vec<f64>, Vec<bool>, Vec<bool>, Vec<bool>) {
-    let o = anemocore_crate::scada_fleet::laplace_sarimax_dual_guard(&residuals, &coords, k, sigma_dist, modwt_levels, fast_threshold, slow_threshold);
-    (o.rectified_residuals, o.fast_scores, o.slow_scores, o.fast_alarms, o.slow_alarms, o.dual_guard_alarms)
+fn py_laplace_sarimax_dual_guard(
+    residuals: Vec<Vec<f64>>,
+    coords: Vec<(f64, f64)>,
+    k: usize,
+    sigma_dist: f64,
+    modwt_levels: usize,
+    fast_threshold: f64,
+    slow_threshold: f64,
+) -> (
+    Vec<Vec<f64>>,
+    Vec<f64>,
+    Vec<f64>,
+    Vec<bool>,
+    Vec<bool>,
+    Vec<bool>,
+) {
+    let o = anemocore_crate::scada_fleet::laplace_sarimax_dual_guard(
+        &residuals,
+        &coords,
+        k,
+        sigma_dist,
+        modwt_levels,
+        fast_threshold,
+        slow_threshold,
+    );
+    (
+        o.rectified_residuals,
+        o.fast_scores,
+        o.slow_scores,
+        o.fast_alarms,
+        o.slow_alarms,
+        o.dual_guard_alarms,
+    )
 }
 #[pyfunction]
 #[pyo3(signature = (temp_fast_c, temp_slow_soak_c, ctd_accum, wind_speed_ms, ambient_temp_c, derating_action, dt_s=600.0, rated_power_mw=5.0, temp_crit_c=115.0))]
-fn py_rl_derating_step(temp_fast_c: f64, temp_slow_soak_c: f64, ctd_accum: f64, wind_speed_ms: f64, ambient_temp_c: f64, derating_action: f64, dt_s: f64, rated_power_mw: f64, temp_crit_c: f64) -> (f64, f64, f64, f64, f64, f64, f64, bool) {
+fn py_rl_derating_step(
+    temp_fast_c: f64,
+    temp_slow_soak_c: f64,
+    ctd_accum: f64,
+    wind_speed_ms: f64,
+    ambient_temp_c: f64,
+    derating_action: f64,
+    dt_s: f64,
+    rated_power_mw: f64,
+    temp_crit_c: f64,
+) -> (f64, f64, f64, f64, f64, f64, f64, bool) {
     let mut cfg = anemocore_crate::rl_derating::RlDeratingConfig::default();
-    cfg.rated_power_mw = rated_power_mw; cfg.temp_crit_c = temp_crit_c;
-    let mut st = anemocore_crate::rl_derating::RlDeratingState { temp_fast_c, temp_slow_soak_c, ctd_accum };
-    let o = anemocore_crate::rl_derating::step_rl_derating(&cfg, &mut st, wind_speed_ms, ambient_temp_c, derating_action, dt_s);
-    (o.power_mw, o.temp_fast_c, o.temp_slow_soak_c, o.p4_margin_c, o.ctd_increment, o.ctd_accum, o.reward, o.thermal_violation)
+    cfg.rated_power_mw = rated_power_mw;
+    cfg.temp_crit_c = temp_crit_c;
+    let mut st = anemocore_crate::rl_derating::RlDeratingState {
+        temp_fast_c,
+        temp_slow_soak_c,
+        ctd_accum,
+    };
+    let o = anemocore_crate::rl_derating::step_rl_derating(
+        &cfg,
+        &mut st,
+        wind_speed_ms,
+        ambient_temp_c,
+        derating_action,
+        dt_s,
+    );
+    (
+        o.power_mw,
+        o.temp_fast_c,
+        o.temp_slow_soak_c,
+        o.p4_margin_c,
+        o.ctd_increment,
+        o.ctd_accum,
+        o.reward,
+        o.thermal_violation,
+    )
 }
 #[pyfunction]
 #[pyo3(signature = (wind_speeds_ms, ambient_temps_c, actions, dt_s=600.0, rated_power_mw=5.0, temp_crit_c=115.0))]
-fn py_rl_derating_rollout(wind_speeds_ms: Vec<f64>, ambient_temps_c: Vec<f64>, actions: Vec<f64>, dt_s: f64, rated_power_mw: f64, temp_crit_c: f64) -> (f64, f64, f64, usize) {
+fn py_rl_derating_rollout(
+    wind_speeds_ms: Vec<f64>,
+    ambient_temps_c: Vec<f64>,
+    actions: Vec<f64>,
+    dt_s: f64,
+    rated_power_mw: f64,
+    temp_crit_c: f64,
+) -> (f64, f64, f64, usize) {
     let mut cfg = anemocore_crate::rl_derating::RlDeratingConfig::default();
-    cfg.rated_power_mw = rated_power_mw; cfg.temp_crit_c = temp_crit_c;
-    anemocore_crate::rl_derating::evaluate_rl_derating_rollout(&cfg, &wind_speeds_ms, &ambient_temps_c, &actions, dt_s)
+    cfg.rated_power_mw = rated_power_mw;
+    cfg.temp_crit_c = temp_crit_c;
+    anemocore_crate::rl_derating::evaluate_rl_derating_rollout(
+        &cfg,
+        &wind_speeds_ms,
+        &ambient_temps_c,
+        &actions,
+        dt_s,
+    )
 }
 
 #[pyfunction]
 #[pyo3(signature = (cp=0.48, omega_ctrl=7.725424859373685, omega_n=12.5, gamma_margin=0.15))]
 fn emit_smt2(cp: f64, omega_ctrl: f64, omega_n: f64, gamma_margin: f64) -> String {
     use anemocore_crate::cert::{AnemoCertificate, CertificateEmitter};
-    AnemoCertificate { cp, omega_ctrl, omega_n, gamma_margin }.emit_smt2()
+    AnemoCertificate {
+        cp,
+        omega_ctrl,
+        omega_n,
+        gamma_margin,
+    }
+    .emit_smt2()
 }
 
 #[pyfunction]
 #[pyo3(signature = (cp=0.48, omega_ctrl=7.725424859373685, omega_n=12.5, gamma_margin=0.15))]
 fn emit_lean4(cp: f64, omega_ctrl: f64, omega_n: f64, gamma_margin: f64) -> String {
     use anemocore_crate::cert::{AnemoCertificate, CertificateEmitter};
-    AnemoCertificate { cp, omega_ctrl, omega_n, gamma_margin }.emit_lean4()
+    AnemoCertificate {
+        cp,
+        omega_ctrl,
+        omega_n,
+        gamma_margin,
+    }
+    .emit_lean4()
 }

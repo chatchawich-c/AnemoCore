@@ -119,8 +119,18 @@ pub fn superpose(deficits: &[f64], mode: Superposition, inflow_ratios: Option<&[
 /// Analytic gradients placeholder – returns zero gradients for now.
 /// In a full implementation these would be derived analytically.
 #[inline]
-pub fn wake_analytic_gradients(c_t: f64, k_w: f64, d: f64, x: f64, y: f64, z: f64, gamma: f64) -> (f64, f64, f64) {
-    if x <= 0.0 || d <= 0.0 || c_t <= 0.0 || k_w < 0.0 { return (0.0, 0.0, 0.0); }
+pub fn wake_analytic_gradients(
+    c_t: f64,
+    k_w: f64,
+    d: f64,
+    x: f64,
+    y: f64,
+    z: f64,
+    gamma: f64,
+) -> (f64, f64, f64) {
+    if x <= 0.0 || d <= 0.0 || c_t <= 0.0 || k_w < 0.0 {
+        return (0.0, 0.0, 0.0);
+    }
     let ct = c_t.min(0.9999);
     let sigma = k_w * x + 0.2 * d;
     let denom = 8.0 * (sigma / d) * (sigma / d);
@@ -141,7 +151,11 @@ pub fn wake_analytic_gradients(c_t: f64, k_w: f64, d: f64, x: f64, y: f64, z: f6
     let inv_s2 = 1.0 / (sigma * sigma);
     let env = (-0.5 * r2 * inv_s2).exp();
     let dq_dx = (dy_eff * inv_s2) * ddelta_dx + (r2 / sigma.powi(3)) * k_w;
-    (da_dx * env + amp * env * dq_dx, amp * env * (-dy_eff * inv_s2), da_dg * env + amp * env * (dy_eff * inv_s2) * ddelta_dg)
+    (
+        da_dx * env + amp * env * dq_dx,
+        amp * env * (-dy_eff * inv_s2),
+        da_dg * env + amp * env * (dy_eff * inv_s2) * ddelta_dg,
+    )
 }
 
 #[cfg(test)]
@@ -183,7 +197,10 @@ mod tests {
 
     #[test]
     fn test_analytic_gradients_zero() {
-        assert_eq!(wake_analytic_gradients(0.0, 0.04, 100.0, 500.0, 10.0, 0.0, 0.1), (0.0, 0.0, 0.0));
+        assert_eq!(
+            wake_analytic_gradients(0.0, 0.04, 100.0, 500.0, 10.0, 0.0, 0.1),
+            (0.0, 0.0, 0.0)
+        );
         let (ct, kw, d, x, y, z, g) = (0.75, 0.04, 100.0, 500.0, 15.0, 5.0, 0.15);
         let (gx, gy, gg) = wake_analytic_gradients(ct, kw, d, x, y, z, g);
         let eval = |xx: f64, yy: f64, gg_: f64| -> f64 {

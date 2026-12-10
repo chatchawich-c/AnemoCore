@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-#![allow(unused_variables, clippy::too_many_arguments, clippy::manual_range_contains)]
+#![allow(
+    unused_variables,
+    clippy::too_many_arguments,
+    clippy::manual_range_contains
+)]
 //! Aerodynamic utilities gated behind the `aero` feature.
 
 /// Prandtl tip and hub loss correction factors.

@@ -55,7 +55,10 @@ impl CertificateEmitter for AnemoCertificate {
         let _ = writeln!(s, "(assert (= gamma_margin {:.12}))", self.gamma_margin);
         let _ = writeln!(s, "; Betz bound: 0 <= cp <= 16/27");
         let _ = writeln!(s, "(assert (and (>= cp 0.0) (<= (* 27.0 cp) 16.0)))");
-        let _ = writeln!(s, "; KAM-VSG stability: omega_n > 0, omega_ctrl != omega_n, gamma_margin > 0");
+        let _ = writeln!(
+            s,
+            "; KAM-VSG stability: omega_n > 0, omega_ctrl != omega_n, gamma_margin > 0"
+        );
         let _ = writeln!(s, "(assert (> omega_n 0.0))");
         let _ = writeln!(s, "(assert (distinct omega_ctrl omega_n))");
         let _ = writeln!(s, "(assert (> gamma_margin 0.0))");

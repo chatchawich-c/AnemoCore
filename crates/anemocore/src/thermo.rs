@@ -565,7 +565,13 @@ mod thermal_extra_tests {
         assert!(proxies.p3_smooth.is_finite());
         assert!(proxies.p4_composite.is_finite());
         assert!(proxies.p5_continuum.is_finite());
-        assert!(proxies.p1_naive >= 0.0 && proxies.p2_piecewise >= 0.0 && proxies.p3_smooth >= 0.0 && proxies.p4_composite >= 0.0 && proxies.p5_continuum >= 0.0);
+        assert!(
+            proxies.p1_naive >= 0.0
+                && proxies.p2_piecewise >= 0.0
+                && proxies.p3_smooth >= 0.0
+                && proxies.p4_composite >= 0.0
+                && proxies.p5_continuum >= 0.0
+        );
     }
 }
 
@@ -580,7 +586,11 @@ mod thermal_extra_tests {
 /// * `rated_temp_c` – rated temperature at which `rated_life_hours` is specified.
 /// * `rated_life_hours` – nominal life at `rated_temp_c` (hours).
 #[inline]
-pub fn arrhenius_insulation_life(operating_temp_c: f64, rated_temp_c: f64, rated_life_hours: f64) -> (f64, f64) {
+pub fn arrhenius_insulation_life(
+    operating_temp_c: f64,
+    rated_temp_c: f64,
+    rated_life_hours: f64,
+) -> (f64, f64) {
     let delta = operating_temp_c - rated_temp_c;
     // life factor = 2 ^ ( -delta / 10 )
     let exponent = -delta / 10.0_f64;
@@ -616,7 +626,11 @@ pub fn thermal_stress_proxy_p1_naive(delta_t: f64, wind_speed: f64) -> f64 {
 /// Piecewise proxy `P2` – clamps wind speed to a minimum value `v_min` (> 0).
 #[inline]
 pub fn thermal_stress_proxy_p2_piecewise(delta_t: f64, wind_speed: f64, v_min: f64) -> f64 {
-    let v_eff = if wind_speed < v_min { v_min } else { wind_speed };
+    let v_eff = if wind_speed < v_min {
+        v_min
+    } else {
+        wind_speed
+    };
     delta_t / v_eff
 }
 
@@ -697,7 +711,13 @@ pub fn compute_electro_thermal_proxies(
         q_joule_rated_w,
         h_conv_w_per_k_ms,
     );
-    ElectroThermalProxies { p1_naive: p1, p2_piecewise: p2, p3_smooth: p3, p4_composite: p4, p5_continuum: p5 }
+    ElectroThermalProxies {
+        p1_naive: p1,
+        p2_piecewise: p2,
+        p3_smooth: p3,
+        p4_composite: p4,
+        p5_continuum: p5,
+    }
 }
 
 // ---------------------------------------------------------------------
