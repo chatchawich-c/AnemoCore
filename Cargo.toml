@@ -21,6 +21,7 @@ keywords = ["wind-turbine", "prognostics", "grid-forming", "wavelet", "no-std"]
 categories = ["science", "embedded", "mathematics", "simulation"]
 
 [workspace.dependencies]
+icso-core = { git = "https://github.com/chatchawich-c/icso-core.git", tag = "v0.1.0", default-features = false }
 libm = "0.2"
 microfft = "0.6"
 rayon = "1.10"
