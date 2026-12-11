@@ -1,15 +1,15 @@
 {
   "library": "AnemoCore",
   "version": "0.3.5",
-  "peak_rss_mib": 278.48,
+  "peak_rss_mib": 353.09,
   "results": [
     {
       "tier": "Tier I: Synthetic",
       "suite": "Weibull-MLE",
       "engine": "AnemoCore",
       "fit_ms": 0.0,
-      "infer_p50_ms": 0.072,
-      "infer_p99_ms": 1.21,
+      "infer_p50_ms": 0.088,
+      "infer_p99_ms": 0.101,
       "metric": "k~2.10, Warmup=3 (stable p99)"
     },
     {
@@ -17,26 +17,26 @@
       "suite": "PowerCurve-Proxy",
       "engine": "AnemoCore",
       "fit_ms": 0.0,
-      "infer_p50_ms": 0.022,
-      "infer_p99_ms": 0.023,
+      "infer_p50_ms": 0.069,
+      "infer_p99_ms": 1.111,
       "metric": "RMSE=6.051, MAE=4.364, R2=0.9804"
     },
     {
       "tier": "Tier I: Synthetic",
       "suite": "PowerCurve-Proxy",
       "engine": "LightGBM",
-      "fit_ms": 46.132,
-      "infer_p50_ms": 1.35,
-      "infer_p99_ms": 2.595,
+      "fit_ms": 76.856,
+      "infer_p50_ms": 1.605,
+      "infer_p99_ms": 2.831,
       "metric": "RMSE=1.662, MAE=1.327, R2=0.9985"
     },
     {
       "tier": "Tier I: Synthetic",
       "suite": "PowerCurve-Proxy",
       "engine": "NGBoost",
-      "fit_ms": 609.911,
-      "infer_p50_ms": 18.699,
-      "infer_p99_ms": 22.068,
+      "fit_ms": 603.7,
+      "infer_p50_ms": 18.346,
+      "infer_p99_ms": 20.43,
       "metric": "RMSE=19.378, MAE=18.285, R2=0.7988"
     },
     {
@@ -45,25 +45,25 @@
       "engine": "AnemoCore",
       "fit_ms": 0.0,
       "infer_p50_ms": 0.038,
-      "infer_p99_ms": 0.039,
+      "infer_p99_ms": 0.213,
       "metric": "RMSE=567.566, MAE=458.291, R2=0.0029"
     },
     {
       "tier": "Tier II: Real-World",
       "suite": "Kelmarsh-SCADA",
       "engine": "LightGBM",
-      "fit_ms": 23.849,
-      "infer_p50_ms": 2.572,
-      "infer_p99_ms": 6.356,
+      "fit_ms": 33.524,
+      "infer_p50_ms": 2.34,
+      "infer_p99_ms": 3.779,
       "metric": "RMSE=42.624, MAE=23.404, R2=0.9944"
     },
     {
       "tier": "Tier II: Real-World",
       "suite": "Kelmarsh-SCADA",
       "engine": "NGBoost",
-      "fit_ms": 732.339,
-      "infer_p50_ms": 20.341,
-      "infer_p99_ms": 23.361,
+      "fit_ms": 634.074,
+      "infer_p50_ms": 19.557,
+      "infer_p99_ms": 119.642,
       "metric": "RMSE=270.400, MAE=232.671, R2=0.7737"
     },
     {
@@ -71,26 +71,26 @@
       "suite": "Penmanshiel-SCADA",
       "engine": "AnemoCore",
       "fit_ms": 0.0,
-      "infer_p50_ms": 0.039,
-      "infer_p99_ms": 0.135,
+      "infer_p50_ms": 0.038,
+      "infer_p99_ms": 0.145,
       "metric": "RMSE=315.872, MAE=217.095, R2=0.8064"
     },
     {
       "tier": "Tier II: Real-World",
       "suite": "Penmanshiel-SCADA",
       "engine": "LightGBM",
-      "fit_ms": 26.724,
-      "infer_p50_ms": 2.468,
-      "infer_p99_ms": 4.523,
+      "fit_ms": 22.205,
+      "infer_p50_ms": 2.457,
+      "infer_p99_ms": 4.014,
       "metric": "RMSE=28.528, MAE=15.864, R2=0.9984"
     },
     {
       "tier": "Tier II: Real-World",
       "suite": "Penmanshiel-SCADA",
       "engine": "NGBoost",
-      "fit_ms": 656.234,
-      "infer_p50_ms": 20.768,
-      "infer_p99_ms": 22.819,
+      "fit_ms": 710.53,
+      "infer_p50_ms": 19.471,
+      "infer_p99_ms": 20.705,
       "metric": "RMSE=333.537, MAE=270.540, R2=0.7842"
     },
     {
@@ -98,9 +98,36 @@
       "suite": "LaHauteBorne-PW-AD",
       "engine": "AnemoCore (A2_PW)",
       "fit_ms": 0.0,
-      "infer_p50_ms": 0.158,
-      "infer_p99_ms": 0.56,
+      "infer_p50_ms": 0.136,
+      "infer_p99_ms": 0.227,
       "metric": "A2_PW=35.8275"
+    },
+    {
+      "tier": "Tier II: Real-World",
+      "suite": "SMARTEOLE-WindCube-Wake",
+      "engine": "AnemoCore (Analytic-Wake)",
+      "fit_ms": 0.0,
+      "infer_p50_ms": 0.004,
+      "infer_p99_ms": 0.005,
+      "metric": "N_cal=150, N_test=150, Deficit_MAE=0.0333, L2=0.0780, kw=0.08"
+    },
+    {
+      "tier": "Tier II: Real-World",
+      "suite": "SMARTEOLE-WindCube-Wake",
+      "engine": "AnemoCore (Parabolic-ROM)",
+      "fit_ms": 0.0,
+      "infer_p50_ms": 0.1,
+      "infer_p99_ms": 0.116,
+      "metric": "N_cal=150, N_test=150, Deficit_MAE=0.0333, L2=0.0781, kmix=0.01"
+    },
+    {
+      "tier": "Tier II: Real-World",
+      "suite": "SMARTEOLE-WindCube-Wake",
+      "engine": "AnemoCore (LBM-3D-LES)",
+      "fit_ms": 0.0,
+      "infer_p50_ms": 187.637,
+      "infer_p99_ms": 344.682,
+      "metric": "N_cal=150, N_test=150, Deficit_MAE=0.0333, L2=0.0781, MLUPS=1.99, GridRSS=1.67MiB"
     }
   ]
 }
