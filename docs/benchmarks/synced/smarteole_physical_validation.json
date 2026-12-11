@@ -1,0 +1,35 @@
+{
+  "dataset": "SMARTEOLE-WFC-open-dataset (10.5281/zenodo.7342466)",
+  "grid": "96x48x40 (1 lu = 10.25 m, 1,600 convective flush-through steps)",
+  "n_cal": 182,
+  "n_test": 183,
+  "peak_rss_mib": 199.99,
+  "formal_certificates_ok": true,
+  "yaw_steering_deficit_reduction": {
+    "observed": -0.0297,
+    "lbm_3d_les": -0.0054
+  },
+  "models": [
+    {
+      "engine": "AnemoCore (Analytic-Wake)",
+      "mae": 0.0316,
+      "l2_rmse": 0.088,
+      "wall_ms": 15.03,
+      "mlups": null
+    },
+    {
+      "engine": "AnemoCore (Parabolic-ROM)",
+      "mae": 0.0726,
+      "l2_rmse": 0.0906,
+      "wall_ms": 25.73,
+      "mlups": null
+    },
+    {
+      "engine": "AnemoCore (LBM-3D-LES Converged)",
+      "mae": 0.0896,
+      "l2_rmse": 0.1035,
+      "wall_ms": 235950.02,
+      "mlups": 2.5
+    }
+  ]
+}
