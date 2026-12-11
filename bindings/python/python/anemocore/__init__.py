@@ -256,3 +256,8 @@ __all__ = [
     "aero_thermal_step",
     "optimize_yaw_thermal_coupled",
 ]
+
+try:
+    from ._core import Lbm3dSolver
+except ImportError:
+    pass

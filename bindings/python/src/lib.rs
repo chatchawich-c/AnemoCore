@@ -788,6 +788,91 @@ fn optimize_yaw_thermal_coupled(
     (obj, gamma, derate, tb_out[..n].to_vec())
 }
 
+#[cfg(feature = "cfd3d")]
+#[pyclass]
+struct Lbm3dSolver {
+    inner: anemocore_cfd3d::Lbm3dSolver,
+}
+
+#[cfg(feature = "cfd3d")]
+#[pymethods]
+impl Lbm3dSolver {
+    #[new]
+    #[pyo3(signature = (nx, ny, nz, tau0=0.55, u_inlet=0.06, ti_inlet=0.0, cavity_u_lid=None))]
+    fn new(
+        nx: usize,
+        ny: usize,
+        nz: usize,
+        tau0: f32,
+        u_inlet: f32,
+        ti_inlet: f32,
+        cavity_u_lid: Option<f32>,
+    ) -> Self {
+        let mode = match cavity_u_lid {
+            Some(u_lid) => anemocore_cfd3d::BoundaryMode::LidDrivenCavity { u_lid },
+            None => anemocore_cfd3d::BoundaryMode::WindFarmOpen { u_inlet, ti_inlet },
+        };
+        Self {
+            inner: anemocore_cfd3d::Lbm3dSolver::new(nx, ny, nz, tau0, mode),
+        }
+    }
+
+    #[pyo3(signature = (x, y, z, radius, ct=0.80, yaw_rad=0.0, eps=2.0))]
+    fn add_actuator_disk(
+        &mut self,
+        x: f32,
+        y: f32,
+        z: f32,
+        radius: f32,
+        ct: f32,
+        yaw_rad: f32,
+        eps: f32,
+    ) {
+        self.inner.add_actuator_disk(anemocore_cfd3d::ActuatorDisk {
+            x,
+            y,
+            z,
+            radius,
+            ct,
+            yaw_rad,
+            eps,
+        });
+    }
+
+    fn step(&mut self, py: Python<'_>, steps: usize) {
+        py.allow_threads(|| self.inner.step(steps));
+    }
+
+    fn velocity_field<'py>(&self, py: Python<'py>) -> Bound<'py, numpy::PyArray4<f32>> {
+        use numpy::PyArrayMethods;
+        let flat = self.inner.velocity_field();
+        numpy::PyArray1::from_vec_bound(py, flat)
+            .reshape([self.inner.nx, self.inner.ny, self.inner.nz, 3])
+            .unwrap()
+    }
+
+    fn divergence_field<'py>(&self, py: Python<'py>) -> Bound<'py, numpy::PyArray3<f32>> {
+        use numpy::PyArrayMethods;
+        let flat = self.inner.divergence_field();
+        numpy::PyArray1::from_vec_bound(py, flat)
+            .reshape([self.inner.nx, self.inner.ny, self.inner.nz])
+            .unwrap()
+    }
+
+    fn emit_smt2(&self) -> String {
+        self.inner.cert.emit_smt2()
+    }
+    fn emit_lean4(&self) -> String {
+        self.inner.cert.emit_lean4()
+    }
+    fn mlups(&self) -> f64 {
+        self.inner.mlups()
+    }
+    fn memory_bytes(&self) -> usize {
+        self.inner.memory_bytes()
+    }
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Weibull & QMC
@@ -892,6 +977,8 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(parabolic_wake_march, m)?)?;
     m.add_function(wrap_pyfunction!(aero_thermal_step, m)?)?;
     m.add_function(wrap_pyfunction!(optimize_yaw_thermal_coupled, m)?)?;
+    #[cfg(feature = "cfd3d")]
+    m.add_class::<Lbm3dSolver>()?;
     Ok(())
 }
 

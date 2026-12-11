@@ -6,6 +6,7 @@ version = 4
 name = "anemocore"
 version = "0.3.5"
 dependencies = [
+ "anemocore-cfd3d",
  "core-nonparam",
  "libm",
  "microfft",
@@ -16,10 +17,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "anemocore-cfd3d"
+version = "0.3.5"
+dependencies = [
+ "rayon",
+]
+
+[[package]]
 name = "anemocore-py"
 version = "0.3.5"
 dependencies = [
  "anemocore",
+ "anemocore-cfd3d",
  "num-traits",
  "numpy",
  "pyo3",

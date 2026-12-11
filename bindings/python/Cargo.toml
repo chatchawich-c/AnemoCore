@@ -10,12 +10,14 @@ description = "Python bindings for the AnemoCore Rust core library via PyO3"
 # Enable the pyo3 extension-module feature for building Python wheels
 extension-module = ["pyo3/extension-module"]
 default = ["extension-module"]
+cfd3d = ["anemocore/cfd3d", "anemocore-cfd3d"]
 
 [dependencies]
 pyo3.workspace = true
 numpy.workspace = true
 num-traits = "0.2"
 anemocore = { path = "../../crates/anemocore", features = ["std"] }
+anemocore-cfd3d = { path = "../../crates/anemocore-cfd3d", optional = true }
 
 [lib]
 name = "_core"

@@ -1,0 +1,11 @@
+[package]
+name = "anemocore-cfd3d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Opt-in Matrix-Free 3D Regularized LBM-LES & Actuator Disk engine for AnemoCore."
+
+[dependencies]
+rayon = { workspace = true }

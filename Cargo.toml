@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/anemocore",
+    "crates/anemocore-cfd3d",
     "bindings/python",
 ]
 exclude = [
