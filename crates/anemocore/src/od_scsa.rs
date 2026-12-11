@@ -1,3 +1,4 @@
+#![allow(clippy::needless_range_loop)]
 //! Order-Domain Semi-Classical Signal Analysis (OD-SCSA, #![no_std], Zero-Heap).
 
 use core_nonparam::tridiag_ops::{tridiag_kth_eigenvalue, tridiag_shifted_solve};

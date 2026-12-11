@@ -654,6 +654,140 @@ fn power_weighted_ad(
     })
 }
 
+#[pyfunction]
+#[pyo3(signature = (xt, yt, gamma, derate, u_inf=10.0, i0=0.06, ct0=0.80, rotor_d=120.0, k_w=0.04, k_mix=0.05, ly=600.0, ny=65, x_start=0.0, x_end=2400.0, nx=49))]
+#[allow(clippy::too_many_arguments)]
+fn parabolic_wake_march(
+    py: Python<'_>,
+    xt: Vec<f64>,
+    yt: Vec<f64>,
+    gamma: Vec<f64>,
+    derate: Vec<f64>,
+    u_inf: f64,
+    i0: f64,
+    ct0: f64,
+    rotor_d: f64,
+    k_w: f64,
+    k_mix: f64,
+    ly: f64,
+    ny: usize,
+    x_start: f64,
+    x_end: f64,
+    nx: usize,
+) -> (Vec<f64>, Vec<f64>) {
+    let n = xt.len().min(anemocore_crate::parabolic_rom::MAX_TURBINES);
+    let cfg = anemocore_crate::parabolic_rom::ParabolicWakeConfig {
+        u_inf,
+        i0,
+        ct0,
+        rotor_d,
+        k_w,
+        k_mix,
+        ly,
+        ny,
+        x_start,
+        x_end,
+        nx,
+    };
+    let tr = py.allow_threads(|| {
+        anemocore_crate::parabolic_rom::parabolic_wake_forward(
+            &cfg,
+            &xt[..n],
+            &yt[..n],
+            &gamma[..n],
+            &derate[..n],
+        )
+    });
+    (tr.u_eff[..n].to_vec(), tr.i_eff[..n].to_vec())
+}
+
+#[pyfunction]
+#[pyo3(signature = (t_b, t_oil, u_eff, i_eff, gamma=0.0, derate=0.0, t_amb=25.0, t_max=95.0, dt_s=600.0))]
+#[allow(clippy::too_many_arguments)]
+fn aero_thermal_step(
+    py: Python<'_>,
+    t_b: f64,
+    t_oil: f64,
+    u_eff: f64,
+    i_eff: f64,
+    gamma: f64,
+    derate: f64,
+    t_amb: f64,
+    t_max: f64,
+    dt_s: f64,
+) -> (f64, f64, f64) {
+    let cfg = anemocore_crate::parabolic_rom::AeroThermalConfig {
+        t_amb,
+        t_max,
+        dt_s,
+        ..anemocore_crate::parabolic_rom::AeroThermalConfig::default()
+    };
+    let st = anemocore_crate::parabolic_rom::AeroThermalState { t_b, t_oil };
+    let (p_out, st_next, _, _) = py.allow_threads(|| {
+        anemocore_crate::parabolic_rom::aero_thermal_step_with_grad(
+            &cfg, st, u_eff, i_eff, gamma, derate,
+        )
+    });
+    (p_out, st_next.t_b, st_next.t_oil)
+}
+
+#[pyfunction]
+#[pyo3(signature = (xt, yt, t_b_init, t_oil_init, u_inf=11.5, t_amb=25.0, t_max=88.0, lambda_t=5e5, gamma_max_rad=0.45, derate_max=0.5, iters=40))]
+#[allow(clippy::too_many_arguments)]
+fn optimize_yaw_thermal_coupled(
+    py: Python<'_>,
+    xt: Vec<f64>,
+    yt: Vec<f64>,
+    t_b_init: Vec<f64>,
+    t_oil_init: Vec<f64>,
+    u_inf: f64,
+    t_amb: f64,
+    t_max: f64,
+    lambda_t: f64,
+    gamma_max_rad: f64,
+    derate_max: f64,
+    iters: usize,
+) -> (f64, Vec<f64>, Vec<f64>, Vec<f64>) {
+    let n = xt.len().min(anemocore_crate::parabolic_rom::MAX_TURBINES);
+    let w_cfg = anemocore_crate::parabolic_rom::ParabolicWakeConfig {
+        u_inf,
+        ..anemocore_crate::parabolic_rom::ParabolicWakeConfig::default()
+    };
+    let t_cfg = anemocore_crate::parabolic_rom::AeroThermalConfig {
+        t_amb,
+        t_max,
+        ..anemocore_crate::parabolic_rom::AeroThermalConfig::default()
+    };
+    let mut states = [anemocore_crate::parabolic_rom::AeroThermalState {
+        t_b: t_amb,
+        t_oil: t_amb,
+    }; anemocore_crate::parabolic_rom::MAX_TURBINES];
+    for k in 0..n {
+        states[k] = anemocore_crate::parabolic_rom::AeroThermalState {
+            t_b: t_b_init[k],
+            t_oil: t_oil_init[k],
+        };
+    }
+    let mut gamma = vec![0.0; n];
+    let mut derate = vec![0.0; n];
+    let (obj, tb_out) = py.allow_threads(|| {
+        anemocore_crate::parabolic_rom::optimize_yaw_thermal_coupled(
+            &w_cfg,
+            &t_cfg,
+            &xt[..n],
+            &yt[..n],
+            &states[..n],
+            &mut gamma,
+            &mut derate,
+            lambda_t,
+            gamma_max_rad,
+            derate_max,
+            iters,
+        )
+    });
+    (obj, gamma, derate, tb_out[..n].to_vec())
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Weibull & QMC
@@ -755,6 +889,9 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_rl_derating_rollout, m)?)?;
     m.add_function(wrap_pyfunction!(emit_smt2, m)?)?;
     m.add_function(wrap_pyfunction!(emit_lean4, m)?)?;
+    m.add_function(wrap_pyfunction!(parabolic_wake_march, m)?)?;
+    m.add_function(wrap_pyfunction!(aero_thermal_step, m)?)?;
+    m.add_function(wrap_pyfunction!(optimize_yaw_thermal_coupled, m)?)?;
     Ok(())
 }
 

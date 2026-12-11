@@ -24,6 +24,7 @@ pub mod kam_vsg;
 pub mod lbm3d;
 pub mod math_no_std;
 pub mod od_scsa;
+pub mod parabolic_rom;
 #[cfg(feature = "std")]
 pub mod phyllotaxis_wake;
 #[cfg(feature = "std")]

@@ -17,6 +17,9 @@ FRAME_BOUND_B: float = 2.492
 
 from ._core import (
     emit_lean4,
+    parabolic_wake_march,
+    aero_thermal_step,
+    optimize_yaw_thermal_coupled,
     emit_smt2,
     py_kam_vsg_step,
     fit_weibull,
@@ -249,4 +252,7 @@ __all__ = [
     "__version__",
     "emit_smt2",
     "emit_lean4",
+    "parabolic_wake_march",
+    "aero_thermal_step",
+    "optimize_yaw_thermal_coupled",
 ]

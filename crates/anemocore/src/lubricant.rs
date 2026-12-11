@@ -1,3 +1,4 @@
+#![allow(clippy::empty_line_after_doc_comments, clippy::module_inception)]
 /// Arrhenius lubricant oxidation life and ZDDP additive depletion models.
 ///
 /// The implementation is deliberately lightweight and uses only the `libm`
