@@ -103,3 +103,38 @@ pub fn tune_youden_threshold(healthy_scores: &[f64], fault_scores: &[f64], max_f
     }
     best_thr
 }
+
+/// Paper 80a: Adaptive semi-classical quantization parameter upper bound `h_bound`
+/// guaranteeing tail localization `<= eps` across characteristic peak width `w_theta > 0`
+/// and peak envelope `y_max > 0` (`#![no_std]`, Zero-Heap).
+#[inline]
+pub fn adaptive_h_bound(w_theta: f64, y_max: f64, eps: f64) -> f64 {
+    if !w_theta.is_finite()
+        || !y_max.is_finite()
+        || !eps.is_finite()
+        || w_theta <= 0.0
+        || y_max <= 0.0
+        || eps <= 0.0
+        || eps >= 1.0
+    {
+        return 0.0;
+    }
+    let denom = 2.0 * (-libm::log(eps)).max(1e-12);
+    (w_theta * libm::sqrt(y_max)) / denom
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adaptive_h_bound_monotonicity_and_domain() {
+        let h_loose = adaptive_h_bound(0.5, 4.0, 1e-2);
+        let h_tight = adaptive_h_bound(0.5, 4.0, 1e-6);
+        assert!(h_loose > 0.0 && h_tight > 0.0);
+        assert!(h_tight < h_loose, "stricter eps must tighten h bound");
+        assert!(adaptive_h_bound(1.0, 4.0, 1e-4) > adaptive_h_bound(0.5, 4.0, 1e-4));
+        assert_eq!(adaptive_h_bound(0.5, 4.0, 1.0), 0.0);
+        assert_eq!(adaptive_h_bound(-0.1, 4.0, 1e-3), 0.0);
+    }
+}

@@ -12,6 +12,10 @@
 
 #[cfg(feature = "aero")]
 pub mod aero;
+pub mod chirp_rul;
+pub mod circular_tobit;
+pub mod conformal_survival;
+pub mod diffraction_comb;
 #[cfg(feature = "econ")]
 pub mod econ_risk;
 pub mod edge_governor;

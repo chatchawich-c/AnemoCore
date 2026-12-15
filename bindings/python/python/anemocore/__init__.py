@@ -8,7 +8,7 @@ from importlib.metadata import PackageNotFoundError, version as _pkg_version
 try:
     __version__: str = _pkg_version("anemocore")
 except PackageNotFoundError:
-    __version__ = "0.3.5"
+    __version__ = "0.3.6"
 
 PHI: float = (1.0 + math.sqrt(5.0)) / 2.0
 PHI_INV: float = (math.sqrt(5.0) - 1.0) / 2.0
