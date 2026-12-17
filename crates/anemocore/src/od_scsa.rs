@@ -123,6 +123,37 @@ pub fn adaptive_h_bound(w_theta: f64, y_max: f64, eps: f64) -> f64 {
     (w_theta * libm::sqrt(y_max)) / denom
 }
 
+/// Paper 80a / 85 integration: run OD-SCSA directly on a caller-provided pre-focused buffer (`len <= 64`).
+#[inline]
+pub fn od_scsa_analyze_prefocused(
+    prefocused_buf: &[f64],
+    d_theta: f64,
+    h_param: f64,
+    noise_eps: f64,
+) -> (usize, f64, f64) {
+    od_scsa_analyze(prefocused_buf, d_theta, h_param, noise_eps)
+}
+
+/// Filter `raw_signal` through `NSlitRecursiveComb<N>` into `prefocused_buf` (`Zero-Heap`),
+/// then execute `od_scsa_analyze` on the pre-focused harmonic envelope (`len <= 64`).
+pub fn od_scsa_analyze_from_comb<const N: usize>(
+    raw_signal: &[f64],
+    comb: &mut crate::diffraction_comb::NSlitRecursiveComb<N>,
+    d_theta: f64,
+    h_param: f64,
+    noise_eps: f64,
+    prefocused_buf: &mut [f64],
+) -> (usize, f64, f64) {
+    let n = raw_signal.len().min(prefocused_buf.len()).min(64);
+    if n < 4 {
+        return (0, 0.0, 0.0);
+    }
+    for i in 0..n {
+        prefocused_buf[i] = comb.push_sample(raw_signal[i]);
+    }
+    od_scsa_analyze(&prefocused_buf[..n], d_theta, h_param, noise_eps)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -136,5 +167,14 @@ mod tests {
         assert!(adaptive_h_bound(1.0, 4.0, 1e-4) > adaptive_h_bound(0.5, 4.0, 1e-4));
         assert_eq!(adaptive_h_bound(0.5, 4.0, 1.0), 0.0);
         assert_eq!(adaptive_h_bound(-0.1, 4.0, 1e-3), 0.0);
+
+        let mut comb = crate::diffraction_comb::NSlitRecursiveComb::<8>::new(0.5, 16);
+        let mut raw = [0.0f64; 48];
+        let mut pre = [0.0f64; 48];
+        for (i, slot) in raw.iter_mut().enumerate() {
+            *slot = 2.0 * libm::cos(0.5 * (i as f64));
+        }
+        let (nb, ecm, ene) = od_scsa_analyze_from_comb(&raw, &mut comb, 0.1, 0.35, 1e-3, &mut pre);
+        assert!(nb >= 1 && ecm > 0.0 && ene > 0.0);
     }
 }

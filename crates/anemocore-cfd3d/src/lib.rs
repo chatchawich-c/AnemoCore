@@ -225,6 +225,9 @@ pub struct Lbm3dSolver {
     pub step_count: usize,
     pub total_elapsed_s: f64,
     pub cert: Cfd3dCertificate,
+    u_buf: Vec<f32>,
+    omega_buf: Vec<f32>,
+    temp_buf: Vec<f32>,
 }
 
 impl Lbm3dSolver {
@@ -259,6 +262,9 @@ impl Lbm3dSolver {
                 mass_residual_max: 0.0,
                 momentum_residual_max: 0.0,
             },
+            u_buf: Vec::new(),
+            omega_buf: Vec::new(),
+            temp_buf: Vec::new(),
         }
     }
 
@@ -545,6 +551,66 @@ impl Lbm3dSolver {
             self.step_count += 1;
         }
         self.total_elapsed_s += t0.elapsed().as_secs_f64();
+        self.refresh_diagnostics(300.0, 250.0);
+    }
+
+    /// Recompute cached velocity `u`, central-difference vorticity `omega = curl(u)`,
+    /// and local thermal field `temp = t_base + vis_heat_scale * |omega|^2`.
+    pub fn refresh_diagnostics(&mut self, t_base: f32, vis_heat_scale: f32) {
+        let (nx, ny, nz) = (self.nx, self.ny, self.nz);
+        let n_cells = nx * ny * nz;
+        let vel = self.velocity_field();
+        let mut omega = vec![0.0f32; n_cells * 3];
+        let mut temp = vec![t_base; n_cells];
+        for x in 1..(nx.saturating_sub(1)) {
+            for y in 1..(ny.saturating_sub(1)) {
+                for z in 1..(nz.saturating_sub(1)) {
+                    let c = self.cell_index(x, y, z);
+                    let xp = self.cell_index(x + 1, y, z) * 3;
+                    let xm = self.cell_index(x - 1, y, z) * 3;
+                    let yp = self.cell_index(x, y + 1, z) * 3;
+                    let ym = self.cell_index(x, y - 1, z) * 3;
+                    let zp = self.cell_index(x, y, z + 1) * 3;
+                    let zm = self.cell_index(x, y, z - 1) * 3;
+
+                    let dw_dy = 0.5 * (vel[yp + 2] - vel[ym + 2]);
+                    let dv_dz = 0.5 * (vel[zp + 1] - vel[zm + 1]);
+                    let du_dz = 0.5 * (vel[zp] - vel[zm]);
+                    let dw_dx = 0.5 * (vel[xp + 2] - vel[xm + 2]);
+                    let dv_dx = 0.5 * (vel[xp + 1] - vel[xm + 1]);
+                    let du_dy = 0.5 * (vel[yp] - vel[ym]);
+
+                    let ox = dw_dy - dv_dz;
+                    let oy = du_dz - dw_dx;
+                    let oz = dv_dx - du_dy;
+                    omega[c * 3] = ox;
+                    omega[c * 3 + 1] = oy;
+                    omega[c * 3 + 2] = oz;
+                    temp[c] = t_base + vis_heat_scale * (ox * ox + oy * oy + oz * oz);
+                }
+            }
+        }
+        self.u_buf = vel;
+        self.omega_buf = omega;
+        self.temp_buf = temp;
+    }
+
+    /// Read-only flat velocity slice `[ux0, uy0, uz0, ...]` (`len = 3 * nx * ny * nz`).
+    #[inline]
+    pub fn u_slice(&self) -> &[f32] {
+        &self.u_buf
+    }
+
+    /// Read-only flat vorticity slice `[ox0, oy0, oz0, ...]` (`len = 3 * nx * ny * nz`).
+    #[inline]
+    pub fn omega_slice(&self) -> &[f32] {
+        &self.omega_buf
+    }
+
+    /// Read-only scalar temperature slice (`len = nx * ny * nz`).
+    #[inline]
+    pub fn temp_slice(&self) -> &[f32] {
+        &self.temp_buf
     }
 
     pub fn velocity_field(&self) -> Vec<f32> {

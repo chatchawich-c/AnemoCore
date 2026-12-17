@@ -12,6 +12,7 @@
 
 #[cfg(feature = "aero")]
 pub mod aero;
+pub mod arrhenius_stochastic;
 pub mod chirp_rul;
 pub mod circular_tobit;
 pub mod conformal_survival;
@@ -19,13 +20,18 @@ pub mod diffraction_comb;
 #[cfg(feature = "econ")]
 pub mod econ_risk;
 pub mod edge_governor;
+pub mod eyring_vft_sheaf;
 #[cfg(feature = "std")]
 pub mod fib_liquidity;
 #[cfg(feature = "std")]
 pub mod fib_qmc;
+pub mod flash_temp_grating;
+pub mod fractional_arrhenius;
 pub mod kam_vsg;
 #[cfg(feature = "cfd3d")]
 pub mod lbm3d;
+#[cfg(feature = "cfd3d")]
+pub mod lbm3d_helicity_arrh;
 pub mod math_no_std;
 pub mod od_scsa;
 pub mod parabolic_rom;
@@ -33,6 +39,7 @@ pub mod parabolic_rom;
 pub mod phyllotaxis_wake;
 #[cfg(feature = "std")]
 pub mod pi_emeans;
+pub mod polymer_knot_kinetics;
 #[cfg(feature = "std")]
 pub use core_nonparam::pw_ad::{power_weighted_ad, runs_test};
 pub mod quasicrystal_wpt;
