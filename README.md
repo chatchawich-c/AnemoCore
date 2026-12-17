@@ -1,6 +1,6 @@
 # AnemoCore `v0.3.5`
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24495520.svg)](https://doi.org/10.5281/zenodo.24495520)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24495519.svg)](https://doi.org/10.5281/zenodo.24495519)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://chatchawich-c.github.io/AnemoCore/)
 [![PyPI version](https://img.shields.io/pypi/v/anemocore.svg)](https://pypi.org/project/anemocore/)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg)](https://github.com/chatchawich-c/AnemoCore)
